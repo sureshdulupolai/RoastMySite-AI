@@ -1,0 +1,627 @@
+Ye project actually bahut powerful ban sakta hai agar tum ise sirf “AI roast” nahi balki:
+
+> “AI-powered Website Intelligence Platform”
+
+ki tarah build karo.
+
+Isme:
+
+* React frontend
+* FastAPI backend
+* AI analysis
+* scraping
+* screenshots
+* async processing
+* report generation
+
+sab clear ho jayega.
+
+---
+
+# Full Project Structure
+
+# 🧠 Project Name Ideas
+
+* RoastMySite AI
+* SiteJudge AI
+* UXInspector
+* PixelRoast
+* WebCritiq AI
+* UI Detective
+
+---
+
+# User Flow
+
+```text id="4xgqql"
+User URL Enter
+       ↓
+Website Screenshot Capture
+       ↓
+HTML + CSS + SEO Scraping
+       ↓
+AI Analyze
+       ↓
+Report Generate
+       ↓
+UI Dashboard Show
+```
+
+---
+
+# Main Features
+
+# 1. Website Screenshot Analyzer 📸
+
+## User:
+
+URL enter karega.
+
+## Backend:
+
+Website ka screenshot lega.
+
+## AI:
+
+Screenshot dekh ke:
+
+* UI quality
+* spacing
+* colors
+* readability
+* button placement
+* design style
+
+analyze karega.
+
+---
+
+## Tum kya use karoge
+
+### FastAPI
+
+API backend
+
+### Playwright
+
+Screenshot capture
+
+### Pillow/OpenCV
+
+Image processing
+
+### Gemini/OpenAI Vision
+
+AI image analysis
+
+---
+
+# 2. HTML + SEO Scanner 🔎
+
+Backend:
+Website HTML scrape karega.
+
+Check kare:
+
+* title missing?
+* meta description?
+* h1 tags?
+* alt text?
+* broken structure?
+
+---
+
+## Libraries
+
+```text id="xyjlwm"
+BeautifulSoup
+httpx
+lxml
+```
+
+---
+
+# 3. AI Roast Engine 😄🔥
+
+Ye project ka most fun part hai.
+
+AI tone:
+
+* funny
+* savage
+* professional
+* mentor mode
+
+---
+
+## Example Output
+
+```text id="m5n4g2"
+Your website looks like a 2014 crypto scam landing page 😭
+
+Problems:
+- CTA invisible
+- too much neon
+- mobile padding broken
+- font mismatch
+```
+
+---
+
+# 4. Website Mood Detection 🎭
+
+AI detect kare:
+
+## Mood Types
+
+* modern
+* startup vibe
+* luxury
+* outdated
+* scam-looking
+* corporate
+* gaming
+* minimal
+* crowded
+* chaotic
+
+---
+
+## Kaise hoga
+
+AI prompt:
+
+```text id="bh3ufd"
+Analyze this website screenshot and classify
+its design mood.
+```
+
+---
+
+# 5. Mobile Responsiveness Checker 📱
+
+Backend:
+Different screen screenshots lega.
+
+Example:
+
+* desktop
+* tablet
+* mobile
+
+AI compare karega.
+
+---
+
+# Output
+
+```text id="gmb3b3"
+Desktop looks good
+Mobile navbar broken
+Buttons overlapping
+```
+
+---
+
+# 6. Performance Insights ⚡
+
+Basic checks:
+
+* image size
+* too many scripts
+* loading estimate
+
+Advanced:
+Google Lighthouse integration.
+
+---
+
+# 7. Color Palette Analyzer 🎨
+
+AI:
+
+* colors compatible?
+* accessibility?
+* modern?
+* contrast issues?
+
+detect karega.
+
+---
+
+# 8. Typography Inspector 🔤
+
+Check:
+
+* too many fonts
+* unreadable text
+* inconsistent sizes
+
+---
+
+# 9. CTA (Call-To-Action) Detection 🚨
+
+AI:
+
+* login button visible?
+* buy button clear?
+* hero section understandable?
+
+---
+
+# 10. AI Improvement Suggestions 🛠️
+
+AI:
+
+* “Hero section simplify”
+* “Add whitespace”
+* “Use 2 fonts max”
+* “Increase CTA size”
+
+---
+
+# 11. AI Redesign Ideas ✨
+
+Advanced feature.
+
+AI:
+
+* better UI ideas de
+* section improvements
+* layout suggestions
+
+---
+
+# Pages Structure
+
+# 🖥️ FRONTEND PAGES
+
+---
+
+# 1. Home Page
+
+## Contains
+
+* Hero section
+* URL input
+* Analyze button
+* Demo examples
+* Features
+* Pricing later
+
+---
+
+## Hero Example
+
+```text id="o5z0f2"
+Paste your website URL.
+Let AI roast your design 😄
+```
+
+---
+
+# 2. Loading/Scanning Page
+
+Animated steps:
+
+```text id="5g0a06"
+Taking screenshots...
+Analyzing UX...
+Checking SEO...
+AI roasting your website...
+```
+
+This makes app feel premium.
+
+---
+
+# 3. Report Dashboard 📊
+
+MOST IMPORTANT PAGE.
+
+---
+
+## Sections
+
+### Overall Score
+
+```text id="g0cz3l"
+UI Score: 82/100
+```
+
+---
+
+### Roast Section 😄
+
+Funny AI review.
+
+---
+
+### UX Problems
+
+Cards:
+
+* spacing
+* alignment
+* buttons
+* readability
+
+---
+
+### SEO Issues
+
+* missing meta
+* h1 missing
+
+---
+
+### Mood Detection
+
+```text id="7x3qdo"
+Mood:
+Modern Startup
+```
+
+---
+
+### Mobile Problems
+
+---
+
+### Color Analysis
+
+---
+
+### AI Suggestions
+
+---
+
+### Screenshot Preview
+
+Desktop/mobile screenshots.
+
+---
+
+# 4. History Page
+
+User previous reports dekh sake.
+
+---
+
+# 5. Compare Websites Page 🔥
+
+VERY UNIQUE.
+
+Compare:
+
+```text id="pbrj0g"
+mywebsite.com
+vs
+competitor.com
+```
+
+AI:
+
+* which looks better
+* UX comparison
+* branding comparison
+
+---
+
+# 6. AI Redesign Page
+
+AI:
+
+* better hero ideas
+* layout suggestions
+* new color palette
+
+---
+
+# Backend Structure (FastAPI)
+
+# APIs
+
+## Analyze Website
+
+```python id="wb3dy0"
+POST /analyze
+```
+
+---
+
+## Get Screenshot
+
+```python id="hztgqk"
+GET /screenshot
+```
+
+---
+
+## SEO Scan
+
+```python id="3vcr6p"
+POST /seo-scan
+```
+
+---
+
+## AI Roast
+
+```python id="0j8fl3"
+POST /roast
+```
+
+---
+
+# AI Integration
+
+# Gemini/OpenAI
+
+AI ko:
+
+* screenshot
+* HTML
+* extracted text
+* colors
+
+bhejoge.
+
+---
+
+# Example Prompt
+
+```text id="4rya3r"
+Analyze this website professionally.
+
+Give:
+1. UI problems
+2. UX issues
+3. Color mistakes
+4. Mobile responsiveness issues
+5. SEO problems
+6. Roast in funny tone
+7. Final score
+```
+
+---
+
+# Important Libraries
+
+# Frontend
+
+## React
+
+UI
+
+## Tailwind
+
+Design
+
+## Framer Motion
+
+Animations
+
+## Axios
+
+API calls
+
+## Recharts
+
+Graphs
+
+---
+
+# Backend
+
+## FastAPI
+
+Main backend
+
+## Uvicorn
+
+Server
+
+## Playwright
+
+Screenshots
+
+## BeautifulSoup
+
+HTML parsing
+
+## Pillow
+
+Image analysis
+
+## httpx
+
+Async requests
+
+## Pydantic
+
+Validation
+
+---
+
+# Advanced Features Later
+
+# 1. AI Voice Roast 😂
+
+AI website roast बोले.
+
+---
+
+# 2. PDF Export
+
+Full report export.
+
+---
+
+# 3. Login System
+
+Save reports.
+
+---
+
+# 4. Public Share Links
+
+Share roast publicly.
+
+---
+
+# 5. Leaderboard 😄
+
+“Worst UI of the week”
+
+---
+
+# 6. Chrome Extension
+
+Open website → instant AI review.
+
+---
+
+# Tum Isse Kya Seekhoge REAL Mein
+
+## React
+
+* dashboards
+* state
+* async APIs
+* charts
+* loading systems
+
+## FastAPI
+
+* async routes
+* background tasks
+* APIs
+* validation
+
+## AI
+
+* prompt engineering
+* vision AI
+* structured JSON outputs
+
+## Backend
+
+* scraping
+* screenshots
+* image processing
+
+## Production Skills
+
+* architecture
+* scaling
+* modular backend
+* report systems
+
+Ye simple project nahi rahega.
+
+Ye:
+
+> “AI SaaS level portfolio project”
+
+ban sakta hai.
