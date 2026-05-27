@@ -1,0 +1,290 @@
+================================================================================
+🚀 ROASTMYSITE AI — ENTERPRISE SAAS BACKEND INTEGRATION HANDOVER
+================================================================================
+
+This document is a comprehensive developer-handover guide designed to help you construct the
+FastAPI/Python or Node.js/Express backend API models and database systems to seamlessly
+plug into your "RoastMySite AI" frontend React codebase.
+
+The React frontend has been built modularly. To swap simulated client-side mocks with real
+HTTP network traffic, you only need to update the Base URL in Axios and modify the API
+client files inside "src/services/api/". No modifications to visual layout files are needed!
+
+--------------------------------------------------------------------------------
+1. GLOBAL NETWORK CONFIGURATION
+--------------------------------------------------------------------------------
+Frontend Axios Client File:
+[src/services/api/axios.js](file:///c:/Users/user/Desktop/RoastMySite_AI/frontend/src/services/api/axios.js)
+
+To connect to your server, modify this file. Set the baseURL to your live server address:
+```javascript
+const axiosClient = axios.create({
+  baseURL: 'http://localhost:8000/api', // <-- REPLACE THIS WITH YOUR LIVE BACKEND API ROUTE
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  }
+});
+```
+
+--------------------------------------------------------------------------------
+2. AUTHENTICATION ENDPOINTS (authApi.js)
+--------------------------------------------------------------------------------
+Frontend File to Swap:
+[src/services/api/authApi.js](file:///c:/Users/user/Desktop/RoastMySite_AI/frontend/src/services/api/authApi.js)
+
+A. User Registration
+   - Method: POST
+   - Route: /auth/register
+   - Request Payload:
+     {
+       "name": "Sarah Miller",
+       "email": "sarah@miller.io",
+       "password": "strongpassword123"
+     }
+   - Response Payload (JSON 200 OK):
+     {
+       "token": "eyJhbGciOiJIUzI1NiIsIn...", // JWT Token String
+       "user": {
+         "id": "u-user-848",
+         "name": "Sarah Miller",
+         "email": "sarah@miller.io",
+         "role": "user",
+         "avatar": "https://api.dicebear.com/7.x/adventurer/svg?seed=sarah",
+         "creditUsage": 0,
+         "creditLimit": 25,
+         "connectedGoogleAccount": false
+       }
+     }
+
+B. User Login
+   - Method: POST
+   - Route: /auth/login
+   - Request Payload:
+     {
+       "email": "sarah@miller.io",
+       "password": "strongpassword123"
+     }
+   - Response Payload: Same as User Registration.
+
+C. Google SSO Login
+   - Method: POST
+   - Route: /auth/google-login
+   - Request Payload:
+     {
+       "credential": "google-oauth-credential-token-string..."
+     }
+   - Response Payload: Same as registration, but with "connectedGoogleAccount": true.
+
+D. Fetch Active Profile Session
+   - Method: GET
+   - Route: /auth/me
+   - Headers: "Authorization: Bearer <JWT_TOKEN>"
+   - Response Payload:
+     {
+       "id": "u-user-848",
+       "name": "Sarah Miller",
+       "email": "sarah@miller.io",
+       "role": "user",
+       "avatar": "https://api.dicebear.com/7.x/adventurer/svg?seed=sarah",
+       "creditUsage": 3,
+       "creditLimit": 25,
+       "connectedGoogleAccount": false
+     }
+
+--------------------------------------------------------------------------------
+3. WEBSITE INTEL SCANS & AUDITS (reportApi.js)
+--------------------------------------------------------------------------------
+Frontend File to Swap:
+[src/services/api/reportApi.js](file:///c:/Users/user/Desktop/RoastMySite_AI/frontend/src/services/api/reportApi.js)
+
+A. Analyze Domain URL
+   - Method: POST
+   - Route: /reports/analyze
+   - Headers: "Authorization: Bearer <JWT_TOKEN>"
+   - Request Payload:
+     {
+       "url": "example.com"
+     }
+   - Response Payload (JSON 200 OK):
+     {
+       "id": "rep-7281",
+       "url": "example.com",
+       "score": 81,
+       "previousScore": 58,
+       "improvement": "+23",
+       "scannedAt": "2026-05-27T10:30:00Z",
+       "mood": "Modern Startup Wannabe",
+       "roast": "Congratulations! Your website finally escaped 2016...",
+       "screenshot": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&h=380&q=80",
+       "seoIssues": [
+         {
+           "id": "seo-3",
+           "type": "minor",
+           "title": "No viewport settings",
+           "description": "Makes rendering on mobile scale incorrectly."
+         }
+       ],
+       "fixedIssues": [
+         { "id": "fixed-1", "title": "Added a beautiful Meta Description tag" }
+       ],
+       "regressions": [],
+       "uxIssues": [
+         {
+           "id": "ux-2",
+           "type": "minor",
+           "title": "CTA button glow has poor dark contrast",
+           "description": "Purple neon glow on dark backgrounds can make the text slightly blurry to read."
+         }
+       ],
+       "responsiveIssues": [],
+       "colors": [
+         { "hex": "#0b0f19", "name": "Deep Navy Blue", "usage": "70%" },
+         { "hex": "#8b5cf6", "name": "Primary Neon Purple", "usage": "8%" }
+       ],
+       "typography": {
+         "headingFont": "Outfit",
+         "bodyFont": "Inter",
+         "score": 85,
+         "analysis": "Massive upgrade! Changed Times New Roman to Outfit and Inter."
+       },
+       "performance": {
+         "loadTime": "0.6s",
+         "fcp": "0.3s",
+         "fid": "8ms",
+         "cls": "0.02",
+         "history": [
+           { "name": "Scan 1", "load": 1.9, "score": 58 },
+           { "name": "Scan 2", "load": 0.6, "score": 81 }
+         ]
+       }
+     }
+
+B. Get Scan History List
+   - Method: GET
+   - Route: /reports/history
+   - Headers: "Authorization: Bearer <JWT_TOKEN>"
+   - Response Payload:
+     [
+       {
+         "id": "hist-1",
+         "url": "apple.com",
+         "score": 89,
+         "previousScore": 88,
+         "mood": "Ultra-Minimalist Flex",
+         "scannedAt": "2026-05-26T14:30:00Z"
+       },
+       {
+         "id": "hist-3",
+         "url": "example.com",
+         "score": 81,
+         "previousScore": 58,
+         "mood": "Modern Startup Wannabe",
+         "scannedAt": "2026-05-27T08:50:00Z"
+       }
+     ]
+
+C. Get Detailed Report By URL
+   - Method: GET
+   - Route: /reports/details?url=apple.com
+   - Headers: "Authorization: Bearer <JWT_TOKEN>"
+   - Response Payload: Detailed Report JSON structure (same as /reports/analyze)
+
+D. Delete Scan Report
+   - Method: DELETE
+   - Route: /reports/:id
+   - Headers: "Authorization: Bearer <JWT_TOKEN>"
+   - Response Payload:
+     {
+       "success": true,
+       "message": "Report deleted successfully"
+     }
+
+--------------------------------------------------------------------------------
+4. WEBSITE COMPARISON BATTLE (compareApi.js)
+--------------------------------------------------------------------------------
+Frontend File to Swap:
+[src/services/api/compareApi.js](file:///c:/Users/user/Desktop/RoastMySite_AI\frontend\src\services\api\compareApi.js)
+
+A. Compare Two Domains
+   - Method: POST
+   - Route: /reports/compare
+   - Headers: "Authorization: Bearer <JWT_TOKEN>"
+   - Request Payload:
+     {
+       "urlA": "apple.com",
+       "urlB": "google.com"
+     }
+   - Response Payload (JSON 200 OK):
+     {
+       "urlA": "apple.com",
+       "urlB": "google.com",
+       "scoreA": 89,
+       "scoreB": 95,
+       "winner": "google.com",
+       "verdict": "Google claims victory purely because their homepage is a single search input, resulting in an unbeatable FCP of 0.15s, whereas Apple forces a massive titanium mockup download.",
+       "comparisonGrid": [
+         { "metric": "LCP Load Speed", "apple.com": "0.8s", "google.com": "0.3s", "advantage": "google.com" },
+         { "metric": "SEO tags Strategy", "apple.com": "Excellent", "google.com": "Average", "advantage": "apple.com" }
+       ]
+     }
+
+--------------------------------------------------------------------------------
+5. FRONTEND INTERRUPT REPLACEMENTS STEPS
+--------------------------------------------------------------------------------
+To replace simulated delays and localStorage data triggers in the frontend:
+
+Step 1: Open [src/services/api/authApi.js](file:///c:/Users/user/Desktop/RoastMySite_AI/frontend/src/services/api/authApi.js)
+Step 2: Replace all mock functions using standard Axios client queries.
+        Example register replacement:
+        ```javascript
+        export const authApi = {
+          register: async (name, email, password) => {
+            const response = await axiosClient.post('/auth/register', { name, email, password });
+            return response.data;
+          },
+          login: async (email, password) => {
+            const response = await axiosClient.post('/auth/login', { email, password });
+            return response.data;
+          },
+          // ... repeat for googleLogin and getMe ...
+        };
+        ```
+
+Step 3: Open [src/services/api/reportApi.js](file:///c:/Users/user/Desktop/RoastMySite_AI/frontend/src/services/api/reportApi.js)
+Step 4: Swap out simulated timers and offline database loops with network calls:
+        ```javascript
+        export const reportApi = {
+          analyzeUrl: async (url) => {
+            const response = await axiosClient.post('/reports/analyze', { url });
+            return response.data;
+          },
+          getHistory: async () => {
+            const response = await axiosClient.get('/reports/history');
+            return response.data;
+          },
+          getReportByUrl: async (url) => {
+            const response = await axiosClient.get(`/reports/details?url=${url}`);
+            return response.data;
+          },
+          deleteReport: async (id) => {
+            const response = await axiosClient.delete(`/reports/${id}`);
+            return response.data;
+          }
+        };
+        ```
+
+Step 5: Open [src/services/api/compareApi.js](file:///c:/Users/user/Desktop/RoastMySite_AI/frontend/src/services/api/compareApi.js)
+Step 6: Update compareWebsites payload:
+        ```javascript
+        export const compareApi = {
+          compareWebsites: async (urlA, urlB) => {
+            const response = await axiosClient.post('/reports/compare', { urlA, urlB });
+            return response.data;
+          }
+        };
+        ```
+
+Step 7: Launch backend server on port 8000 (with CORS enabled to accept origins from localhost:5173).
+        Once backend is up, your frontend SaaS will communicate fully with database models!
+================================================================================
