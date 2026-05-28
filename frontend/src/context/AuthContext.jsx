@@ -42,49 +42,39 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const register = async (name, email, password) => {
+  const register = async (name, email, password, role = "user", secretKey = null) => {
     setLoading(true);
     try {
-      const result = await authApi.register(name, email, password);
+      const result = await authApi.register(name, email, password, role, secretKey);
       setUser(result.user);
       showToast("Account created successfully!", 'success');
       return result.user;
     } catch (error) {
-      showToast(error.message || "Registration failed", 'error');
+      showToast(error.response?.data?.detail || error.message || "Registration failed", 'error');
       throw error;
     } finally {
       setLoading(false);
     }
   };
 
-  const loginWithGoogle = async (googleAccount) => {
+  const loginWithGoogle = async (credentialOrAccount, role = "user", secretKey = null) => {
     setLoading(true);
     try {
-      // Check if user already exists with this google email in local list
-      const users = safeStorage.getItem('roastmysite_users') || [];
-      let activeUser = users.find(u => u.email === googleAccount.email || u.connectedGoogleAccount === googleAccount.email);
+      let credential = credentialOrAccount;
       
-      if (!activeUser) {
-        // Create new account on the fly
-        const result = await authApi.register(googleAccount.name, googleAccount.email, "google-oauth-pass");
-        activeUser = result.user;
+      // If we clicked a mock user object inside the dev picker modal, base64 encode it
+      if (credentialOrAccount && typeof credentialOrAccount === 'object') {
+        credential = btoa(JSON.stringify(credentialOrAccount));
       }
       
-      // Link the account explicitly
-      const updatedUser = await authApi.connectGoogleAccount(googleAccount.email, googleAccount.name, googleAccount.avatar);
-      setUser(updatedUser);
+      // Request authentication session from real backend API
+      const result = await authApi.googleLogin(credential, role, secretKey);
       
-      // Update token session
-      const token = safeStorage.getItem('roastmysite_session');
-      if (!token) {
-        const mockToken = btoa(JSON.stringify({ id: updatedUser.id, email: updatedUser.email, role: updatedUser.role }));
-        safeStorage.setItem('roastmysite_session', `header.${mockToken}.signature`);
-      }
-
-      showToast(`Connected successfully as ${googleAccount.email}!`, 'success');
-      return updatedUser;
+      setUser(result.user);
+      showToast(`Welcome back, ${result.user.name}!`, 'success');
+      return result.user;
     } catch (error) {
-      showToast("Google connection failed", 'error');
+      showToast(error.message || "Google authentication failed", 'error');
       throw error;
     } finally {
       setLoading(false);

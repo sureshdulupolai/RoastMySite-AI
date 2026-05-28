@@ -12,6 +12,7 @@ import { AdminRoute } from './routes/AdminRoute';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { RegisterAdmin } from './pages/RegisterAdmin';
 import { Analyze } from './pages/Analyze';
 import { Dashboard } from './pages/Dashboard';
 import { Compare } from './pages/Compare';
@@ -36,6 +37,7 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/register-admin" element={<RegisterAdmin />} />
 
                     {/* Authenticated protected routes */}
                     <Route

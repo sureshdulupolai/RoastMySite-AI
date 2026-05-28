@@ -1,34 +1,33 @@
-import { simulateLatency } from './axios';
+// frontend/src/services/api/compareApi.js
+
+import api from './axios';
 import { reportApi } from './reportApi';
 
 export const compareApi = {
+  /**
+   * Compare two domain URLs.
+   * Sends the battle request to the backend, then pulls the individual domain report
+   * states from the database to present side-by-side in browser mockups.
+   */
   compareWebsites: async (urlA, urlB) => {
-    await simulateLatency(3000); // 3 seconds latency to show comparison radar loading
+    // 1. Perform live Gemini AI website battle comparison on backend
+    const response = await api.post('/reports/compare', { urlA, urlB });
+    const battleData = response.data;
     
+    // 2. Fetch the individual details of the domain scans from the database
     const reportA = await reportApi.getReportByUrl(urlA);
     const reportB = await reportApi.getReportByUrl(urlB);
 
-    const scoreDiff = Math.abs(reportA.score - reportB.score);
-    let winner = "";
-    let commentary = "";
+    // Calculate score difference
+    const scoreDiff = Math.abs(battleData.scoreA - battleData.scoreB);
 
-    if (reportA.score > reportB.score) {
-      winner = urlA;
-      commentary = `Wow, ${urlA} wins by a comfortable margin of ${scoreDiff} points! ${urlB} is basically crying in a corner and needs serious emotional support. 😭`;
-    } else if (reportB.score > reportA.score) {
-      winner = urlB;
-      commentary = `Double standard! ${urlB} crushed ${urlA} by ${scoreDiff} points! ${urlA}'s layout looks like a CSS playground built by a toddler, while ${urlB} actually resembles a real website. 😭`;
-    } else {
-      winner = "Tie";
-      commentary = "It's a dead heat! Both websites are equally confusing. You should both hire a designer immediately. 😭";
-    }
-
+    // 3. Return matching contract format for the Compare view page
     return {
       siteA: reportA,
       siteB: reportB,
       scoreDifference: scoreDiff,
-      winner,
-      commentary
+      winner: battleData.winner === 'Tie' ? 'Tie' : battleData.winner,
+      commentary: battleData.verdict
     };
   }
 };

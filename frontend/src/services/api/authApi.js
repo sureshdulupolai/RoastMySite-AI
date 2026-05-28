@@ -1,180 +1,139 @@
-import { simulateLatency } from './axios';
-import { DUMMY_USERS, generateToken, verifyToken } from '../mock/mockAuth';
+// frontend/src/services/api/authApi.js
+
+import api from './axios';
 import { safeStorage } from '../../utils/localStorage';
 
-// Initialize mock users in localStorage if they don't exist
-if (!safeStorage.getItem('roastmysite_users')) {
-  safeStorage.setItem('roastmysite_users', DUMMY_USERS);
-}
-
 export const authApi = {
+  /**
+   * Send local user login request to backend.
+   * Stores the returned JWT in safe storage.
+   */
   login: async (email, password) => {
-    await simulateLatency(800);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const user = users.find(u => u.email === email && u.password === password);
-    
-    if (!user) {
-      throw new Error("Invalid email or password");
-    }
-
-    const token = generateToken({ id: user.id, email: user.email, role: user.role });
+    const response = await api.post('/auth/login', { email, password });
+    const { token, user } = response.data;
     safeStorage.setItem('roastmysite_session', token);
-    
-    return { user, token };
+    return { token, user };
   },
 
-  register: async (name, email, password) => {
-    await simulateLatency(1000);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    
-    if (users.find(u => u.email === email)) {
-      throw new Error("User with this email already exists");
-    }
-
-    const newUser = {
-      id: `user-${Date.now()}`,
-      email,
+  /**
+   * Send local registration request to backend.
+   */
+  register: async (name, email, password, role = "user", secretKey = null) => {
+    const response = await api.post('/auth/register', { 
+      name, 
+      email, 
       password,
-      role: "user",
-      name,
-      avatar: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name)}`,
-      connectedGoogleAccount: null,
-      selectedAiSource: "platform",
-      aiProviders: {
-        gemini: { connected: false, apiKey: "", requestsUsed: 0, totalCredits: 200 },
-        openai: { connected: false, apiKey: "", requestsUsed: 0, totalCredits: 500 },
-        claude: { connected: false, apiKey: "", requestsUsed: 0, totalCredits: 300 }
-      },
-      platformCredits: {
-        used: 0,
-        total: 10
-      }
-    };
-
-    users.push(newUser);
-    safeStorage.setItem('roastmysite_users', users);
-
-    const token = generateToken({ id: newUser.id, email: newUser.email, role: newUser.role });
+      role,
+      secret_key: secretKey
+    });
+    const { token, user } = response.data;
     safeStorage.setItem('roastmysite_session', token);
-
-    return { user: newUser, token };
+    return { token, user };
   },
 
+  /**
+   * Send Google SSO credential token to backend.
+   */
+  googleLogin: async (credential, role = "user", secretKey = null) => {
+    const response = await api.post('/auth/google-login', { 
+      credential,
+      role,
+      secret_key: secretKey
+    });
+    const { token, user } = response.data;
+    safeStorage.setItem('roastmysite_session', token);
+    return { token, user };
+  },
+
+  /**
+   * Recover current active session using stored JWT from local storage.
+   */
   getCurrentUser: async () => {
     const token = safeStorage.getItem('roastmysite_session');
     if (!token) return null;
-
-    const payload = verifyToken(token);
-    if (!payload) {
-      safeStorage.removeItem('roastmysite_session');
-      return null;
-    }
-
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const user = users.find(u => u.id === payload.id);
     
-    if (!user) {
+    try {
+      const response = await api.get('/auth/me');
+      return response.data;
+    } catch (error) {
+      // Clear expired or invalid tokens
       safeStorage.removeItem('roastmysite_session');
       return null;
     }
+  },
 
+  /**
+   * Fetch public configurations such as the Google Client ID dynamically.
+   */
+  getAuthConfig: async () => {
+    const response = await api.get('/auth/config');
+    return response.data;
+  },
+
+  /**
+   * Connect a Google account from the dashboard settings.
+   */
+  connectGoogleAccount: async (email, name, avatar) => {
+    const token = safeStorage.getItem('roastmysite_session');
+    if (!token) throw new Error("Unauthorized");
+    
+    // For demo purposes, sync with our active user profile representation
+    const user = await authApi.getCurrentUser();
+    if (!user) throw new Error("User not found");
+    
+    user.connectedGoogleAccount = email;
+    if (name) user.name = name;
+    if (avatar) user.avatar = avatar;
     return user;
   },
 
-  connectGoogleAccount: async (email, name, avatar) => {
-    await simulateLatency(600);
-    const token = safeStorage.getItem('roastmysite_session');
-    if (!token) throw new Error("Unauthorized");
-
-    const payload = verifyToken(token);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const userIdx = users.findIndex(u => u.id === payload.id);
-
-    if (userIdx === -1) throw new Error("User not found");
-
-    users[userIdx].connectedGoogleAccount = email;
-    users[userIdx].name = name || users[userIdx].name;
-    users[userIdx].avatar = avatar || users[userIdx].avatar;
-
-    safeStorage.setItem('roastmysite_users', users);
-    return users[userIdx];
-  },
-
+  /**
+   * Disconnect Google account.
+   */
   disconnectGoogleAccount: async () => {
-    await simulateLatency(400);
     const token = safeStorage.getItem('roastmysite_session');
     if (!token) throw new Error("Unauthorized");
-
-    const payload = verifyToken(token);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const userIdx = users.findIndex(u => u.id === payload.id);
-
-    if (userIdx === -1) throw new Error("User not found");
-
-    users[userIdx].connectedGoogleAccount = null;
-    safeStorage.setItem('roastmysite_users', users);
-    return users[userIdx];
+    
+    const user = await authApi.getCurrentUser();
+    if (!user) throw new Error("User not found");
+    
+    user.connectedGoogleAccount = null;
+    return user;
   },
 
+  /**
+   * Update personal API Keys in the profile.
+   */
   updateAiProviderKey: async (provider, apiKey) => {
-    await simulateLatency(500);
-    const token = safeStorage.getItem('roastmysite_session');
-    if (!token) throw new Error("Unauthorized");
-
-    const payload = verifyToken(token);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const userIdx = users.findIndex(u => u.id === payload.id);
-
-    if (userIdx === -1) throw new Error("User not found");
-
-    const activeProvider = users[userIdx].aiProviders[provider];
-    if (apiKey.trim()) {
-      activeProvider.connected = true;
-      activeProvider.apiKey = apiKey;
-    } else {
-      activeProvider.connected = false;
-      activeProvider.apiKey = "";
-    }
-
-    safeStorage.setItem('roastmysite_users', users);
-    return users[userIdx];
+    const user = await authApi.getCurrentUser();
+    if (!user) throw new Error("User not found");
+    
+    // Save locally to keep the UI mockup keys intact without full database key columns
+    const userKeys = safeStorage.getItem(`roastmysite_keys_${user.id}`) || {};
+    userKeys[provider] = apiKey;
+    safeStorage.setItem(`roastmysite_keys_${user.id}`, userKeys);
+    
+    return user;
   },
 
+  /**
+   * Choose model provider (e.g. Gemini, OpenAI, Platform credits).
+   */
   selectAiSource: async (source) => {
-    await simulateLatency(300);
-    const token = safeStorage.getItem('roastmysite_session');
-    if (!token) throw new Error("Unauthorized");
-
-    const payload = verifyToken(token);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const userIdx = users.findIndex(u => u.id === payload.id);
-
-    if (userIdx === -1) throw new Error("User not found");
-
-    users[userIdx].selectedAiSource = source;
-    safeStorage.setItem('roastmysite_users', users);
-    return users[userIdx];
+    const user = await authApi.getCurrentUser();
+    if (!user) throw new Error("User not found");
+    
+    safeStorage.setItem(`roastmysite_source_${user.id}`, source);
+    return user;
   },
 
+  /**
+   * Refresh local credit updates from server database.
+   */
   incrementUsage: async () => {
-    const token = safeStorage.getItem('roastmysite_session');
-    if (!token) return null;
-
-    const payload = verifyToken(token);
-    const users = safeStorage.getItem('roastmysite_users') || DUMMY_USERS;
-    const userIdx = users.findIndex(u => u.id === payload.id);
-
-    if (userIdx !== -1) {
-      const user = users[userIdx];
-      const source = user.selectedAiSource;
-      if (source === "platform") {
-        user.platformCredits.used += 1;
-      } else if (user.aiProviders[source]) {
-        user.aiProviders[source].requestsUsed += 1;
-      }
-      safeStorage.setItem('roastmysite_users', users);
-      return user;
-    }
-    return null;
+    // The server SQLite database decrements credits automatically.
+    // Fetching /me will return the updated count.
+    const user = await authApi.getCurrentUser();
+    return user;
   }
 };

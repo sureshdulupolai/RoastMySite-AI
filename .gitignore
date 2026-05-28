@@ -1,0 +1,91 @@
+# .gitignore
+
+# Python
+
+**pycache**/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+
+env/
+venv/
+ENV/
+
+# Environment Variables
+
+.env
+
+# VS Code
+
+.vscode/
+
+# JetBrains
+
+.idea/
+
+# Database
+
+*.db
+*.sqlite3
+
+# Logs
+
+*.log
+
+# Alembic
+
+alembic/versions/*.pyc
+
+# Pytest
+
+.pytest_cache/
+
+# Coverage
+
+.coverage
+htmlcov/
+
+# OS Files
+
+.DS_Store
+Thumbs.db
+
+# Build
+
+build/
+dist/
+*.egg-info/
+
+# Migrations Cache
+
+*.bak
+
+# Secrets
+
+secrets.json
+
+# Node
+
+node_modules/
+
+# Uploads
+
+uploads/
+
+# Media
+
+media/
+
+# Static
+
+staticfiles/
+
+# Cache
+
+.cache/
+
+# Redis dump
+
+dump.rdb

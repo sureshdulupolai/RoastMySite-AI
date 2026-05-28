@@ -1,19 +1,68 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { authApi } from '../../services/api/authApi';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
 import { User, Mail, Lock, UserPlus } from 'lucide-react';
 
 export function Register() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const initGoogle = async () => {
+      try {
+        const config = await authApi.getAuthConfig();
+        if (config && config.googleClientId && window.google && active) {
+          window.google.accounts.id.initialize({
+            client_id: config.googleClientId,
+            callback: async (response) => {
+              setLoading(true);
+              try {
+                // Register as user via Google SSO
+                await loginWithGoogle(response.credential, "user");
+                navigate('/dashboard');
+              } catch (err) {
+                setError(err.message || 'Google registration failed.');
+              } finally {
+                setLoading(false);
+              }
+            }
+          });
+          
+          window.google.accounts.id.renderButton(
+            document.getElementById("google-signup-btn"),
+            { 
+              theme: "filled_blue", 
+              size: "large", 
+              width: 382,
+              shape: "pill",
+              text: "signup_with"
+            }
+          );
+        }
+      } catch (err) {
+        console.error("Failed to initialize Google Sign-In:", err);
+      }
+    };
+    
+    const timer = setTimeout(() => {
+      initGoogle();
+    }, 300);
+    
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -92,6 +141,18 @@ export function Register() {
               <span>Create Account</span>
             </Button>
           </form>
+
+          {/* Social login partition */}
+          <div className="relative flex py-4 items-center">
+            <div className="flex-grow border-t border-[#1e293b]"></div>
+            <span className="flex-shrink mx-4 text-[10px] font-sans text-slate-500 font-bold uppercase tracking-wider">Or</span>
+            <div className="flex-grow border-t border-[#1e293b]"></div>
+          </div>
+
+          {/* Google Sign-in Trigger */}
+          <div className="w-full flex justify-center mt-2 overflow-hidden rounded-xl">
+            <div id="google-signup-btn" className="w-full min-w-full"></div>
+          </div>
 
           {/* Login switch */}
           <p className="text-xs font-sans text-slate-400 text-center mt-6">
